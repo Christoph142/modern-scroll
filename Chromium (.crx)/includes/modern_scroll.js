@@ -54,6 +54,7 @@ async function load_prefs() {
 		show_how_long:			"1000",
 		squeeze_bars: 			"0",
 		overscroll_actions:		"0",
+		overscroll_distance: 	"50",
 		fullscreen_only:		"0",
 		bg_special_ends:		"1",
 		container:				"0",
@@ -299,7 +300,7 @@ function inject_css()
 		 #ms_upbutton{ top:-"+w.button_height+"px; }\n\
 		 #ms_downbutton{ bottom:-"+w.button_height+"px; }\n\
 		 #ms_upbutton.dragged_button, #ms_downbutton.dragged_button{ opacity:0.5; }\n\
-		 .action_button{ position: fixed; z-index: 2147483647; width: 3rem; height: 3rem; background: var(--color); border-radius: 100%; border: 1px solid var(--border_color); color: var(--bookmark_text_color); pointer-events: none; opacity: "+(w.opacity/100)+"; display: none; justify-content: center; align-items: center; vertical-align: middle; --overscroll-delta: -50px; }\n\
+		 .action_button{ position: fixed; z-index: 2147483647; width: 3rem; height: 3rem; background: var(--color); border-radius: 100%; border: 1px solid var(--border_color); color: var(--bookmark_text_color); pointer-events: none; opacity: "+(w.opacity/100)+"; display: none; justify-content: center; align-items: center; vertical-align: middle; --overscroll-delta: -"+w.overscroll_distance+"px; }\n\
 		 .action_button.top{ display:flex; top: var(--overscroll-delta); left: calc(50vw - 1.5rem); }\n\
 		 .action_button.topright{ display:flex; top: var(--overscroll-delta); right: var(--overscroll-delta); }\n\
 		 .action_button.bottom{ display:flex; bottom: var(--overscroll-delta); left: calc(50vw - 1.5rem); }\n\
@@ -392,7 +393,7 @@ function inject_css()
 				 body *::-webkit-scrollbar-track { background:"+((w.show_bg_bars_when==="3" && (w.show_when==="3" || w.autohide_element_bars === "0"))?"var(--color_bg, "+w.color_bg+opacity_to_hex()+")":"#00000000")+" !important; border-radius:"+w.border_radius+"px !important; }\n\
 				 body *::-webkit-scrollbar-thumb { background:var(--color, "+w.color+opacity_to_hex()+") !important; box-shadow:inset 0 0 "+w.border_blur+"px "+w.border_width+"px var(--border_color) !important; border-radius:"+w.border_radius+"px !important; }\n\
 				 body *::-webkit-scrollbar-thumb:hover { background:var(--color, "+w.color+") !important; }\n\
-				 body *::-webkit-scrollbar:hover, body *::-webkit-scrollbar-track:hover{\n\
+				 body *::-webkit-scrollbar:hover, body *::-webkit-scrollbar-track:hover, body *::-webkit-scrollbar-thumb:hover{\n\
 				 	width:"+w.hover_size+"px !important; height:"+w.hover_size+"px !important;\n" +
 				 	((w.show_bg_bars_when==="2" || (w.show_bg_bars_when==="3" && w.show_when==="2")) && w.autohide_element_bars === "1" ? "background: "+w.color_bg+" !important; border-radius:"+w.border_radius+"px !important;\n" : "")+"\
 				 }\n";
@@ -1276,9 +1277,9 @@ async function handle_vertical_overscroll(e) {
 	}
 	
 	let new_delta = overscroll_distance + Math.sign(e.deltaY) * Math.min(Math.abs(e.deltaY), 10)
-	overscroll_distance = Math.sign(new_delta) * Math.min(Math.abs(new_delta), 50);
+	overscroll_distance = Math.sign(new_delta) * Math.min(Math.abs(new_delta), w.overscroll_distance);
 	ms.querySelector(".action_button").style.setProperty("--overscroll-delta", Math.abs(overscroll_distance) + "px");
-	if (Math.abs(overscroll_distance) === 50) {
+	if (Math.abs(overscroll_distance) === parseInt(w.overscroll_distance)) {
 		ms.querySelector(".action_button").classList.add("active");
 		overscroll_timeout = setTimeout(finish_overscroll_action, 1000);
 	}
@@ -1304,9 +1305,9 @@ async function handle_horizontal_overscroll(e) {
 	}
 
 	let new_delta = overscroll_distance + Math.sign(e.deltaX) * Math.min(Math.abs(e.deltaX), 10)
-	overscroll_distance = Math.sign(new_delta) * Math.min(Math.abs(new_delta), 50);
+	overscroll_distance = Math.sign(new_delta) * Math.min(Math.abs(new_delta), w.overscroll_distance);
 	ms.querySelector(".action_button").style.setProperty("--overscroll-delta", Math.abs(overscroll_distance) + "px");
-	if (Math.abs(overscroll_distance) === 50) {
+	if (Math.abs(overscroll_distance) === parseInt(w.overscroll_distance)) {
 		ms.querySelector(".action_button").classList.add("active");
 		overscroll_timeout = setTimeout(finish_overscroll_action, 1000);
 	}
@@ -1324,7 +1325,7 @@ async function finish_overscroll_action()
 {
 	const action = overscroll_action;
 	reset_overscroll();
-	if (ms.querySelector(".action_button").style.getPropertyValue("--overscroll-delta") !== "50px") return;
+	if (ms.querySelector(".action_button").style.getPropertyValue("--overscroll-delta") !== w.overscroll_distance+"px") return;
 
 	switch (action) {
 		case "reload":
